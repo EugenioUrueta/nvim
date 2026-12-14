@@ -1,0 +1,83 @@
+# Config de Neovim 0.13 (sin LazyVim)
+
+Primera vez sin interfaz: `nvim --headless +ToolsInstall +qa`.
+
+## Estructura
+
+```
+init.lua
+lua/config/    options, keymaps, autocmds, winbar, pack (hooks), languages (tabla), tools, picker_style, dashboard
+lua/plugins/   ui, picker, git, completion, lsp, treesitter, format, dap, test, extras
+lua/registry/  correcciones locales a paquetes de Mason
+```
+
+Al abrir `nvim` sin archivos sale la pantalla de inicio, con las teclas principales y algunos trucos
+(`lua/config/dashboard.lua`).
+
+Con la pantalla dividida, el nombre de cada archivo aparece encima de su panel y la barra superior se oculta
+(salvo si hay varias pestañas); `lua/config/winbar.lua`.
+
+## Atajos (líder = espacio)
+
+| Atajo | Acción |
+|---|---|
+| `space space` / `space s g` / `space s w` | archivos / texto / palabra |
+| `space e` | árbol (`a` crear, `r` renombrar, `d` borrar, `y` copiar, `p` pegar, `/` o `i` filtrar) |
+| `space ,` / `space f r` / `space f p` / `space f c` | buffers / recientes / proyectos / esta config |
+| `S-h` / `S-l` / `space b d` / `space b o` | buffer anterior / siguiente / cerrar / cerrar los demás |
+| `C-h/j/k/l`, `space -`, `space \|`, `space w d` | moverse entre ventanas, dividir, cerrar |
+| `C-s` / `space q q` | guardar / salir |
+| `g d` / `g r` / `g I` / `g y` / `g D` / `K` | definición / referencias / implementación / tipo / declaración / ayuda |
+| `space c a` / `c r` / `c o` / `c c` | acciones / renombrar / organizar imports / CodeLens |
+| `space c f` / `space c d` / `]d` `[d` | formatear / diagnóstico de la línea / saltar entre diagnósticos |
+| `space x x` / `x X` / `x q` / `x t` | diagnósticos / del buffer / quickfix / TODO |
+| `space g g` / `g b` / `g f` / `g L` / `g l` | lazygit / blame / historial de archivo / de línea / del repo |
+| `space g s` / `g d` | archivos modificados / diff |
+| `]h` `[h`, `space g h s/r/p/b/B/d` | hunks: saltar, preparar, descartar, ver, blame, diff |
+| `space s r` | buscar y reemplazar |
+| `za` / `zM` / `zR` / `zr` / `zm` | plegar o abrir aquí / plegar todo / abrir todo / abrir un nivel / plegar un nivel |
+| `space s b/d/s/S/k/h/t/R` | en el buffer / diagnósticos / símbolos / atajos / ayuda / TODO / repetir |
+| `gsa` / `gsd` / `gsr` (`gsf`, `gsF`, `gsh`) | añadir / quitar / cambiar comillas, paréntesis o etiquetas |
+| `yib` / `yab` | copiar lo de dentro / incluido el `()`, `[]` o `{}` (también `cib`, `dib`, `vib`; `q` = comillas) |
+| `y` `p` `P`, `[y` `]y`, `space p` | copiar y pegar, ciclar el historial, verlo |
+| `space d b/B/c/o/O/i/C/l/t/r/u/e` | depurar |
+| `space t r/t/T/l/d/s/o/O/S/w` | tests |
+| `space q s` / `q S` / `q l` / `q d` | restaurar sesión / elegir / última / no guardar |
+| `space u C` | cambiar tema (se recuerda) |
+| `space u f/d/h/w/m` | formato al guardar / diagnósticos / inlay hints / wrap / render Markdown |
+| `space c p` / `space n` | vista previa de Markdown / avisos |
+
+La caja de filtro del árbol solo se ve mientras escribes en ella (`Enter` o `/` vuelven a la lista; el filtro
+se mantiene hasta que lo borres). El aspecto del árbol y los selectores está en `lua/config/picker_style.lua`.
+
+**Multicursor** (nativo): `Q` pone o quita un cursor, `q=` hace que los movimientos se repitan en todos,
+`gQ` los recupera, `Esc` (o `space m q`) los quita. Mientras hay cursores, blink.cmp está desactivado
+(usa `C-n` / `C-p`) y `p`/`P` son los nativos.
+
+## Añadir un lenguaje
+
+Una línea en `lua/config/languages.lua`:
+
+```lua
+python = { parsers = { "python" }, mason = { "basedpyright", "ruff" }, format = { python = { "ruff_format" } } },
+```
+
+Reinicia; lo que falte se instala solo. Cualquier servidor instalado desde `:Mason` se activa sin tocar nada.
+Go está preparado y se activa cuando exista el ejecutable `go`.
+
+## Actualizar y restaurar
+
+- Plugins: `:packupdate`, revisa los cambios y `:write` para aplicar (`:quit` descarta).
+- Herramientas: `:Mason` y `U`. Parsers: `:TSUpdate`.
+- Restaurar plugins: recupera la versión anterior de `nvim-pack-lock.json` (conviene versionar esta carpeta
+  con git), reinicia y ejecuta `:packupdate ++offline ++lockfile`.
+- Volver a la config antigua: `NVIM_APPNAME=nvim-lazyvim nvim`.
+
+## Notas
+
+- **Depurar Rust** en macOS requiere activar el modo desarrollador una vez: `sudo DevToolsSecurity -enable`.
+- **Rust**: `rust-analyzer` viene de rustup (`rustup component add rust-analyzer`).
+- **Kotlin**: el servidor necesita un proyecto Gradle o Maven (o `workspace.json`) para resolver símbolos.
+- **Razor**: al guardar se formatea, pero los `@using` no se reordenan.
+- `lua/registry/` fija dos paquetes de Mason (`roslyn-language-server` y `netcoredbg` en arm64) porque los
+  oficiales no sirven todavía. Quita la entrada cuando se arreglen; hasta entonces no se actualizan solos.
