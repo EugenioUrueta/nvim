@@ -122,7 +122,6 @@ local used_by_project = {
         return text:find("CSharpier.MsBuild", 1, true) ~= nil
       end)
   end,
-  ktlint = has_editorconfig,
   stylua = has_file("stylua.toml", ".stylua.toml", ".editorconfig"),
 }
 

@@ -63,7 +63,6 @@ Solo se usa una herramienta si el proyecto la usa (se busca desde la carpeta del
 |---|---|
 | prettier | un `.prettierrc*` o `prettier.config.*`, o `prettier` en `package.json` (clave o dependencia) |
 | csharpier | un `.csharpierrc*`, `csharpier` en `dotnet-tools.json` (o `.config/`) o `CSharpier.MsBuild` en un `.csproj` / `Directory.*.props` |
-| ktlint | un `.editorconfig` |
 | stylua | un `stylua.toml`, `.stylua.toml` o `.editorconfig` |
 | rustfmt, goimports | siempre (estándar del lenguaje) |
 | jq | nunca |
