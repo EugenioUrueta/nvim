@@ -5,9 +5,15 @@
 Necesita Neovim 0.13 o posterior, git, un compilador de C (treesitter compila los parsers en el equipo), Node.js
 LTS (servidores web y prettier) y, para C#, el SDK de .NET.
 
+Pasos: instalar los requisitos de tu sistema (macOS o Ubuntu / WSL) y después clonar la configuración.
+
+### macOS
+
 ```sh
-git clone git@github.com:EugenioUrueta/nvim.git ~/.config/nvim
-nvim --headless +ToolsInstall +qa   # primera vez, sin interfaz
+xcode-select --install                     # git y compilador de C
+brew install neovim node ripgrep fd lazygit
+brew install --cask dotnet-sdk             # solo para C#
+brew install --cask font-jetbrains-mono-nerd-font
 ```
 
 ### Ubuntu / WSL
@@ -15,6 +21,18 @@ nvim --headless +ToolsInstall +qa   # primera vez, sin interfaz
 ```sh
 sudo apt update
 sudo apt install -y build-essential git curl unzip tar gzip ripgrep fd-find
+```
+
+Neovim, desde la versión estable oficial (el de `apt` puede ser anterior a 0.13; en ARM cambia `x86_64` por `arm64`).
+Los mismos comandos sirven para actualizarlo:
+
+```sh
+curl -LO https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.tar.gz
+sudo rm -rf /opt/nvim-linux-x86_64
+sudo tar -C /opt -xzf nvim-linux-x86_64.tar.gz
+sudo ln -sf /opt/nvim-linux-x86_64/bin/nvim /usr/local/bin/nvim
+rm nvim-linux-x86_64.tar.gz
+nvim --version
 ```
 
 - Sin `build-essential` la instalación falla con `Failed to compile parser` / `Failed to execute the C compiler`.
@@ -33,6 +51,16 @@ sudo apt install -y build-essential git curl unzip tar gzip ripgrep fd-find
   [instrucciones](https://github.com/jesseduffield/lazygit#installation).
 - **Iconos (WSL):** instala una [Nerd Font](https://www.nerdfonts.com) en Windows y selecciónala en la terminal.
 - **Portapapeles:** si copiar hacia Windows no funciona, `sudo apt install wl-clipboard`.
+
+### Clonar la configuración
+
+Si ya hay algo en `~/.config/nvim`, apártalo antes: `mv ~/.config/nvim ~/.config/nvim.bak`.
+
+```sh
+git clone git@github.com:EugenioUrueta/nvim.git ~/.config/nvim
+# sin clave SSH: git clone https://github.com/EugenioUrueta/nvim.git ~/.config/nvim
+nvim --headless +ToolsInstall +qa          # primera vez, sin interfaz
+```
 
 ## Estructura
 
@@ -117,11 +145,25 @@ Go está preparado y se activa cuando exista el ejecutable `go`.
 
 ## Actualizar y restaurar
 
+**Traer los cambios del repo a un equipo ya instalado:**
+
+```sh
+cd ~/.config/nvim
+git pull
+nvim --headless +ToolsInstall +qa          # instala herramientas y parsers nuevos
+```
+
+Después abre `nvim`, ejecuta `:packupdate ++lockfile` y aplica con `:write` para dejar los plugins en las mismas
+versiones que el repo. Si `git pull` se queja de `nvim-pack-lock.json`, descarta el cambio local con
+`git restore nvim-pack-lock.json` y repite.
+
+**Actualizar plugins y herramientas** (haz commit de `nvim-pack-lock.json` para llevarlo a otros equipos):
+
 - Plugins: `:packupdate`, revisa los cambios y `:write` para aplicar (`:quit` descarta).
 - Herramientas: `:Mason` y `U`. Parsers: `:TSUpdate`.
 - Restaurar plugins: recupera la versión anterior de `nvim-pack-lock.json` (conviene versionar esta carpeta
   con git), reinicia y ejecuta `:packupdate ++offline ++lockfile`.
-- Volver a la config antigua: `NVIM_APPNAME=nvim-lazyvim nvim`.
+- Volver a la config antigua (si la conservas): `NVIM_APPNAME=nvim-lazyvim nvim`.
 
 ## Notas
 
