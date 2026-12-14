@@ -18,7 +18,17 @@ sudo apt install -y build-essential git curl unzip tar gzip ripgrep fd-find
 ```
 
 - Sin `build-essential` la instalación falla con `Failed to compile parser` / `Failed to execute the C compiler`.
-- **Node.js:** el de `apt` suele ser antiguo; instala la LTS con [nvm](https://github.com/nvm-sh/nvm).
+- **Node.js y npm:** tienen que ser los de Linux. Instala la LTS con [nvm](https://github.com/nvm-sh/nvm) o, si el
+  Node de `apt` es reciente, añade también `sudo apt install -y npm`. Comprueba con `which node npm`: ninguno puede
+  estar en `/mnt/c/...`.
+- **npm de Windows en WSL:** si `vtsls`, `eslint`, `tailwindcss` o `jsonls` se cierran con `Cannot find module
+  '.../mason/@.../bin/...'`, Mason instaló con el npm de Windows. Con el npm de Linux ya disponible, cierra Neovim y
+  reinstala las herramientas:
+
+  ```sh
+  rm -rf ~/.local/share/nvim/mason
+  nvim --headless +ToolsInstall +qa
+  ```
 - **lazygit** (`space g g`): si tu versión de Ubuntu no lo trae en `apt`, sigue sus
   [instrucciones](https://github.com/jesseduffield/lazygit#installation).
 - **Iconos (WSL):** instala una [Nerd Font](https://www.nerdfonts.com) en Windows y selecciónala en la terminal.
