@@ -1,6 +1,28 @@
 # Config de Neovim 0.13 (sin LazyVim)
 
-Primera vez sin interfaz: `nvim --headless +ToolsInstall +qa`.
+## Instalación
+
+Necesita Neovim 0.13 o posterior, git, un compilador de C (treesitter compila los parsers en el equipo), Node.js
+LTS (servidores web y prettier) y, para C#, el SDK de .NET.
+
+```sh
+git clone git@github.com:EugenioUrueta/nvim.git ~/.config/nvim
+nvim --headless +ToolsInstall +qa   # primera vez, sin interfaz
+```
+
+### Ubuntu / WSL
+
+```sh
+sudo apt update
+sudo apt install -y build-essential git curl unzip tar gzip ripgrep fd-find
+```
+
+- Sin `build-essential` la instalación falla con `Failed to compile parser` / `Failed to execute the C compiler`.
+- **Node.js:** el de `apt` suele ser antiguo; instala la LTS con [nvm](https://github.com/nvm-sh/nvm).
+- **lazygit** (`space g g`): si tu versión de Ubuntu no lo trae en `apt`, sigue sus
+  [instrucciones](https://github.com/jesseduffield/lazygit#installation).
+- **Iconos (WSL):** instala una [Nerd Font](https://www.nerdfonts.com) en Windows y selecciónala en la terminal.
+- **Portapapeles:** si copiar hacia Windows no funciona, `sudo apt install wl-clipboard`.
 
 ## Estructura
 
