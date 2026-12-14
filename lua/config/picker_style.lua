@@ -84,6 +84,10 @@ local function highlights()
   end
   -- Título del árbol (va en la caja, no en una ventana)
   set("Title", { fg = get("Title").fg or fg, bg = zones.List, bold = true })
+  -- El árbol, del mismo fondo que los archivos abiertos
+  hl(0, "UserTree", { fg = fg, bg = bg })
+  hl(0, "UserTreeBorder", { fg = bg, bg = bg })
+  hl(0, "UserTreeTitle", { fg = get("Title").fg or fg, bg = bg, bold = true })
 end
 
 function M.apply_highlights()
@@ -184,6 +188,12 @@ M.styles = {
   input = { border = "solid", wo = { winhighlight = flat("Input") } },
 }
 
+local tree_winhl = "Normal:UserTree,NormalFloat:UserTree,FloatBorder:UserTreeBorder"
+-- La lista necesita además lo que snacks pone por defecto: esto lo sustituye entero
+local tree_list_winhl = tree_winhl
+  .. ",CursorLine:SnacksPickerListCursorLine"
+  .. ",LineNr:SnacksPickerGutter,SignColumn:SnacksPickerGutter,CursorLineSign:SnacksPickerGutter"
+
 -- El árbol usa como título el nombre de la carpeta del proyecto
 local function folder_title(picker)
   local name = vim.fs.basename(picker:cwd())
@@ -210,9 +220,9 @@ M.explorer = {
       border = { "", " ", "", "", "", "", "", "" },
       title = "{title}",
       title_pos = "center",
-      wo = { winhighlight = "FloatTitle:SnacksPickerTitle" },
+      wo = { winhighlight = tree_winhl .. ",FloatTitle:UserTreeTitle" },
       { win = "input", height = 1, border = "none" },
-      { win = "list", border = "none" },
+      { win = "list", border = "none", wo = { winhighlight = tree_list_winhl } },
       { win = "preview", title = "{preview}", height = 0.4, border = "top" },
     },
   },
