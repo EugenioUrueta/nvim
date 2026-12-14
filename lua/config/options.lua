@@ -16,6 +16,8 @@ opt.relativenumber = true
 opt.signcolumn = "yes"
 opt.cursorline = true
 opt.termguicolors = true
+-- Flotantes sin líneas: un margen del color de su fondo (ver picker_style.lua)
+opt.winborder = "solid"
 opt.laststatus = 3
 opt.showmode = false
 opt.wrap = false
@@ -61,7 +63,7 @@ vim.g.autoformat = true -- formatear al guardar (<leader>uf)
 vim.diagnostic.config({
   severity_sort = true,
   virtual_text = { spacing = 4, source = "if_many", prefix = "●" },
-  float = { border = "rounded", source = "if_many" },
+  float = { source = "if_many" },
   -- Al saltar con ]d / [d, mostrar el diagnóstico
   jump = {
     on_jump = function(diagnostic, bufnr)

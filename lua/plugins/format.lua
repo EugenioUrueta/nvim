@@ -53,6 +53,96 @@ local function eslint_fix(buf)
   end
 end
 
+-- Al guardar, cada herramienta solo actúa si el proyecto la usa, para no reescribir archivos
+-- enteros en repos ajenos a ella. El formato manual (<leader>cf, gq) no se filtra.
+
+-- Archivos con esos nombres en `dir` y en las carpetas superiores
+local function find_up(dir, names)
+  return vim.fs.find(names, { path = dir, upward = true, type = "file", limit = math.huge })
+end
+
+-- ¿Alguno de ellos tiene un contenido que cumpla `test`?
+local function any_up(dir, names, test)
+  return vim.iter(find_up(dir, names)):any(function(path)
+    local ok, lines = pcall(vim.fn.readfile, path)
+    return ok and test(table.concat(lines, "\n"))
+  end)
+end
+
+local function has_file(...)
+  local names = { ... }
+  return function(dir)
+    return #find_up(dir, names) > 0
+  end
+end
+
+local has_editorconfig = has_file(".editorconfig")
+
+local prettier_configs = { ".prettierrc" }
+for _, ext in ipairs({ "json", "json5", "yaml", "yml", "toml", "js", "mjs", "cjs", "ts", "mts", "cts" }) do
+  table.insert(prettier_configs, ".prettierrc." .. ext)
+end
+for _, ext in ipairs({ "js", "mjs", "cjs", "ts", "mts", "cts" }) do
+  table.insert(prettier_configs, "prettier.config." .. ext)
+end
+local has_prettier_config = has_file(unpack(prettier_configs))
+
+-- Clave "prettier" o prettier entre las dependencias
+local function prettier_in_package(text)
+  local ok, pkg = pcall(vim.json.decode, text)
+  if not ok or type(pkg) ~= "table" then
+    return false
+  end
+  local function listed(deps)
+    return type(deps) == "table" and deps.prettier ~= nil
+  end
+  return pkg.prettier ~= nil or listed(pkg.dependencies) or listed(pkg.devDependencies)
+end
+
+local has_csharpierrc = has_file(".csharpierrc", ".csharpierrc.json", ".csharpierrc.yaml", ".csharpierrc.yml")
+
+local function is_msbuild_file(name)
+  return name:match("%.csproj$") ~= nil or name:match("^Directory%..*%.props$") ~= nil
+end
+
+-- Formateadores condicionados al proyecto; los que no están aquí (rustfmt, goimports) actúan siempre
+local used_by_project = {
+  prettier = function(dir)
+    return has_prettier_config(dir) or any_up(dir, { "package.json" }, prettier_in_package)
+  end,
+  jq = function()
+    return false
+  end,
+  csharpier = function(dir)
+    return has_csharpierrc(dir)
+      or any_up(dir, { ".config/dotnet-tools.json", "dotnet-tools.json" }, function(text)
+        return text:lower():find("csharpier", 1, true) ~= nil
+      end)
+      or any_up(dir, is_msbuild_file, function(text)
+        return text:find("CSharpier.MsBuild", 1, true) ~= nil
+      end)
+  end,
+  ktlint = has_editorconfig,
+  stylua = has_file("stylua.toml", ".stylua.toml", ".editorconfig"),
+}
+
+local function format_on_save(buf)
+  local dir = vim.fs.dirname(vim.api.nvim_buf_get_name(buf))
+  local configured = conform.list_formatters_for_buffer(buf)
+  local formatters = vim.tbl_filter(function(name)
+    local used = used_by_project[name]
+    return not used or used(dir)
+  end, configured)
+
+  if #formatters > 0 then
+    conform.format({ bufnr = buf, formatters = formatters, lsp_format = "never" })
+  elseif (#configured == 0 or vim.tbl_contains(configured, "csharpier")) and has_editorconfig(dir) then
+    -- El LSP solo si no hay formateador para el filetype (o es C# sin csharpier): así no
+    -- reescribe por su cuenta lo que se acaba de decidir no formatear
+    conform.format({ bufnr = buf, formatters = {}, lsp_format = "fallback" })
+  end
+end
+
 vim.api.nvim_create_autocmd("BufWritePre", {
   group = vim.api.nvim_create_augroup("user_format", { clear = true }),
   -- nested: Razor crea un buffer HTML virtual al formatear y necesita sus autocmds para conectar html-lsp
@@ -66,7 +156,7 @@ vim.api.nvim_create_autocmd("BufWritePre", {
       organize_imports(ev.buf)
       eslint_fix(ev.buf)
     end
-    conform.format({ bufnr = ev.buf })
+    format_on_save(ev.buf)
   end,
 })
 

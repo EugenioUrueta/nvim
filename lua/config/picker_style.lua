@@ -1,5 +1,6 @@
 -- Aspecto de snacks.picker: selectores "planos" (zonas por color de fondo, sin
--- líneas) y árbol limpio (sin caja de búsqueda, guías ni contador)
+-- líneas) y árbol limpio (sin caja de búsqueda, guías ni contador). El resto de
+-- ventanas flotantes toma aquí los mismos colores
 local M = {}
 
 -- Colores: se derivan del tema activo mezclando su fondo con su texto
@@ -32,11 +33,38 @@ local function highlights()
   end
   set("", { fg = fg, bg = zones.List })
   set("Box", { fg = fg, bg = zones.List })
+  set("Border", { fg = zones.List, bg = zones.List })
+  set("BoxBorder", { fg = zones.List, bg = zones.List })
   set("ListCursorLine", { bg = mix(0.18) })
   set("Gutter", { fg = get("NonText").fg })
   set("InputTitle", { fg = bg, bg = get("Function").fg or fg, bold = true })
   set("PreviewTitle", { fg = bg, bg = get("String").fg or fg, bold = true })
   set("ListTitle", { fg = get("Title").fg or fg, bg = zones.List, bold = true })
+  -- El resto de flotantes (hover, diagnósticos, which-key, Mason, blink...), igual: zona
+  -- plana, borde "solid" del color del fondo y el título como etiqueta
+  local hl = vim.api.nvim_set_hl
+  hl(0, "NormalFloat", { fg = fg, bg = zones.List })
+  hl(0, "FloatBorder", { fg = zones.List, bg = zones.List })
+  hl(0, "FloatTitle", { fg = bg, bg = get("Function").fg or fg, bold = true })
+  hl(0, "FloatFooter", { fg = get("NonText").fg, bg = zones.List })
+  -- Grupos propios de plugins que algunos temas definen aparte
+  for group, link in pairs({
+    WhichKeyNormal = "NormalFloat",
+    WhichKeyBorder = "FloatBorder",
+    WhichKeyTitle = "FloatTitle",
+    BlinkCmpMenuBorder = "FloatBorder",
+    BlinkCmpDoc = "NormalFloat",
+    BlinkCmpDocBorder = "FloatBorder",
+    BlinkCmpSignatureHelp = "NormalFloat",
+    BlinkCmpSignatureHelpBorder = "FloatBorder",
+    MasonNormal = "NormalFloat",
+    NeotestBorder = "FloatBorder",
+    DapUIFloatNormal = "NormalFloat",
+    DapUIFloatBorder = "FloatBorder",
+  }) do
+    hl(0, group, { link = link })
+  end
+  hl(0, "BlinkCmpDocSeparator", { fg = get("NonText").fg, bg = zones.List })
   -- El menú de autocompletado, como la lista de resultados
   vim.api.nvim_set_hl(0, "BlinkCmpMenu", { fg = fg, bg = zones.List })
   vim.api.nvim_set_hl(0, "BlinkCmpMenuSelection", { bg = mix(0.18), bold = true })

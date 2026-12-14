@@ -48,11 +48,30 @@ Con la pantalla dividida, el nombre de cada archivo aparece encima de su panel y
 | `space c p` / `space n` | vista previa de Markdown / avisos |
 
 La caja de filtro del árbol solo se ve mientras escribes en ella (`Enter` o `/` vuelven a la lista; el filtro
-se mantiene hasta que lo borres). El aspecto del árbol y los selectores está en `lua/config/picker_style.lua`.
+se mantiene hasta que lo borres). El aspecto del árbol, los selectores y el resto de ventanas flotantes
+(planas, sin líneas) está en `lua/config/picker_style.lua`.
 
 **Multicursor** (nativo): `Q` pone o quita un cursor, `q=` hace que los movimientos se repitan en todos,
 `gQ` los recupera, `Esc` (o `space m q`) los quita. Mientras hay cursores, blink.cmp está desactivado
 (usa `C-n` / `C-p`) y `p`/`P` son los nativos.
+
+## Formato al guardar
+
+Solo se usa una herramienta si el proyecto la usa (se busca desde la carpeta del archivo hacia arriba):
+
+| Herramienta | Al guardar actúa si hay |
+|---|---|
+| prettier | un `.prettierrc*` o `prettier.config.*`, o `prettier` en `package.json` (clave o dependencia) |
+| csharpier | un `.csharpierrc*`, `csharpier` en `dotnet-tools.json` (o `.config/`) o `CSharpier.MsBuild` en un `.csproj` / `Directory.*.props` |
+| ktlint | un `.editorconfig` |
+| stylua | un `stylua.toml`, `.stylua.toml` o `.editorconfig` |
+| rustfmt, goimports | siempre (estándar del lenguaje) |
+| jq | nunca |
+
+El LSP solo formatea al guardar si hay `.editorconfig` y el filetype no tiene formateador (p. ej. Razor), o es
+C# sin csharpier. En TS/JS los imports se organizan y ESLint arregla lo suyo antes, como siempre.
+
+El formato manual (`space c f`, `gq`) no mira nada de esto: formatea siempre.
 
 ## Añadir un lenguaje
 
@@ -77,7 +96,6 @@ Go está preparado y se activa cuando exista el ejecutable `go`.
 
 - **Depurar Rust** en macOS requiere activar el modo desarrollador una vez: `sudo DevToolsSecurity -enable`.
 - **Rust**: `rust-analyzer` viene de rustup (`rustup component add rust-analyzer`).
-- **Kotlin**: el servidor necesita un proyecto Gradle o Maven (o `workspace.json`) para resolver símbolos.
-- **Razor**: al guardar se formatea, pero los `@using` no se reordenan.
+- **Razor**: al guardar (con `.editorconfig`) se formatea, pero los `@using` no se reordenan.
 - `lua/registry/` fija dos paquetes de Mason (`roslyn-language-server` y `netcoredbg` en arm64) porque los
   oficiales no sirven todavía. Quita la entrada cuando se arreglen; hasta entonces no se actualizan solos.

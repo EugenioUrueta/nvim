@@ -46,6 +46,8 @@ require("mini.icons").setup()
 MiniIcons.mock_nvim_web_devicons()
 
 require("which-key").setup({
+  -- El preset "classic" va sin borde; con él, como el resto de flotantes y con título
+  win = { border = "solid", padding = { 0, 1 }, title = true, title_pos = "center" },
   spec = {
     { "<leader>b", group = "buffer" },
     { "<leader>c", group = "código" },

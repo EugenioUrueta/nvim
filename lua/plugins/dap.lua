@@ -7,7 +7,7 @@ require("config.pack").add({
 })
 
 local dap, dapui = require("dap"), require("dapui")
-dapui.setup()
+dapui.setup({ floating = { border = "solid" } }) -- por defecto, "single"
 require("nvim-dap-virtual-text").setup({})
 
 local mason = vim.fn.stdpath("data") .. "/mason/bin/"

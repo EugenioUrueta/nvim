@@ -41,7 +41,8 @@ require("snacks").setup({
   dashboard = require("config.dashboard"),
   explorer = { replace_netrw = true },
   input = {},
-  lazygit = {},
+  -- Sus paneles inactivos usan FloatBorder, que aquí es del color del fondo
+  lazygit = { theme = { inactiveBorderColor = { fg = "NonText" } } },
   notifier = { style = style.notification },
   styles = style.styles,
   quickfile = {},

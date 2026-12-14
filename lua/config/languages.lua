@@ -16,6 +16,6 @@ return {
   markdown = { parsers = { "markdown", "markdown_inline" }, format = { markdown = prettier, ["markdown.mdx"] = prettier } },
   csharp   = { parsers = { "c_sharp", "razor" }, mason = { "roslyn-language-server", "csharpier", "netcoredbg" }, format = { cs = { "csharpier" } } },
   rust     = { parsers = { "rust", "ron" }, mason = { "codelldb" }, format = { rust = { "rustfmt" } } }, -- rust-analyzer: `rustup component add rust-analyzer`
-  kotlin   = { parsers = { "kotlin" }, mason = { "kotlin-lsp", "ktlint" }, format = { kotlin = { "ktlint" } } },
+  kotlin   = { parsers = { "kotlin" }, mason = { "ktlint" }, format = { kotlin = { "ktlint" } } },
   go       = { requires = "go", parsers = { "go", "gomod", "gosum", "gowork" }, mason = { "gopls", "goimports" }, format = { go = { "goimports" } } },
 }

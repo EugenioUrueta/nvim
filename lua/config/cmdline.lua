@@ -90,7 +90,9 @@ api.nvim_create_autocmd("User", {
       local menu = require("blink.cmp.completion.windows.menu")
       local win = menu.win:get_win()
       local row = api.nvim_win_get_config(win).row
-      api.nvim_win_set_config(win, { relative = "editor", row = row, col = floating.col, width = floating.width })
+      -- El ancho no incluye el borde del menú
+      local width = floating.width - menu.win:get_border_size().horizontal
+      api.nvim_win_set_config(win, { relative = "editor", row = row, col = floating.col, width = width })
       if menu.win.scrollbar then
         menu.win.scrollbar:update(win)
       end

@@ -22,16 +22,12 @@ autocmd("FileType", {
   end,
 })
 
--- Bordes de splits y flotantes bien visibles. Solo cambia el color del texto:
--- el fondo que define cada tema se conserva.
+-- La línea entre paneles toma un tono del propio tema (en kanagawa, sumiInk6). Solo cambia
+-- el color del texto: el fondo que define cada tema se conserva. Los flotantes, en picker_style.lua
 local function split_borders()
-  -- La línea entre paneles toma un tono del propio tema (en kanagawa, sumiInk6)
-  local separator = vim.api.nvim_get_hl(0, { name = "NonText", link = false }).fg
-  for group, fg in pairs({ WinSeparator = separator, SnacksPickerBorder = "#7aa2f7", FloatBorder = "#7aa2f7" }) do
-    local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
-    hl.fg, hl.bold = fg, group ~= "WinSeparator"
-    vim.api.nvim_set_hl(0, group, hl)
-  end
+  local hl = vim.api.nvim_get_hl(0, { name = "WinSeparator", link = false })
+  hl.fg, hl.bold = vim.api.nvim_get_hl(0, { name = "NonText", link = false }).fg, false
+  vim.api.nvim_set_hl(0, "WinSeparator", hl)
 end
 autocmd("ColorScheme", { group = augroup("split_borders"), callback = split_borders })
 

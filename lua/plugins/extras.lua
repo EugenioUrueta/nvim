@@ -46,7 +46,9 @@ map("n", "<leader>xX", "<Cmd>Trouble diagnostics toggle filter.buf=0<CR>", { des
 map("n", "<leader>xq", "<Cmd>Trouble qflist toggle<CR>", { desc = "Lista quickfix" })
 map("n", "<leader>xt", "<Cmd>Trouble todo toggle<CR>", { desc = "Lista de TODO" })
 
-require("grug-far").setup({})
+-- Sus flotantes traen "rounded" fijo
+local float = { border = "solid" }
+require("grug-far").setup({ helpWindow = float, historyWindow = float, previewWindow = float })
 map({ "n", "x" }, "<leader>sr", function()
   local ext = vim.bo.buftype == "" and vim.fn.expand("%:e")
   require("grug-far").open({

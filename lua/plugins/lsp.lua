@@ -20,6 +20,15 @@ vim.g.rustaceanvim = {
 local ts_settings = {
   updateImportsOnFileMove = { enabled = "always" },
   suggest = { completeFunctionCalls = true },
+  -- vtsls no manda pistas si no se piden; se ven al activarlas con <leader>uh
+  inlayHints = {
+    parameterNames = { enabled = "literals" },
+    parameterTypes = { enabled = true },
+    variableTypes = { enabled = true },
+    propertyDeclarationTypes = { enabled = true },
+    functionLikeReturnTypes = { enabled = true },
+    enumMemberValues = { enabled = true },
+  },
 }
 vim.lsp.config("vtsls", {
   settings = {
@@ -34,6 +43,12 @@ vim.lsp.config("angularls", {
   on_attach = function(client)
     client.server_capabilities.renameProvider = false -- renombra vtsls
   end,
+})
+
+-- El servidor HTML valida el CSS embebido (<style> y style="") con `css.lint` y, si le
+-- llega nulo, falla con "Cannot read properties of null (reading 'validProperties')"
+vim.lsp.config("html", {
+  settings = { css = { lint = { validProperties = {} } } },
 })
 
 -- Tailwind no pinta nada en Markdown (su config por defecto se conecta ahí)
