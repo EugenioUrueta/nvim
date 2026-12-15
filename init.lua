@@ -5,6 +5,7 @@ vim.g.maplocalleader = "\\"
 
 require("config.options")
 require("config.cmdline") -- línea de comandos flotante sobre ui2
+require("config.messages") -- resultado de los comandos como avisos
 require("config.pack") -- hooks de compilación: antes de cualquier vim.pack.add
 require("config.keymaps")
 require("config.autocmds")
