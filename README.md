@@ -165,6 +165,16 @@ versiones que el repo. Si `git pull` se queja de `nvim-pack-lock.json`, descarta
   con git), reinicia y ejecuta `:packupdate ++offline ++lockfile`.
 - Volver a la config antigua (si la conservas): `NVIM_APPNAME=nvim-lazyvim nvim`.
 
+## Depurar .NET
+
+`space d c` en un proyecto C# elige "Lanzar proyecto (compila antes)": usa el `.csproj` más cercano al buffer (o el
+último elegido, o te deja elegir uno ejecutable del directorio), ejecuta `dotnet build -c Debug` sin bloquear el
+editor (si falla, muestra los errores y no depura) y lanza la dll con la carpeta del proyecto como directorio de
+trabajo. El entorno sale de `Properties/launchSettings.json` (perfil `Project`; si hay varios te pregunta y
+recuerda la elección): variables, `applicationUrl` como `ASPNETCORE_URLS` y `commandLineArgs`. Sin ese fichero, un
+proyecto Web arranca en `Development`. Con varios `TargetFramework` usa el `net` más alto. `space d l` repite y
+vuelve a compilar. Hay también "Lanzar dll existente (sin compilar)" y "Adjuntar a proceso .NET".
+
 ## Notas
 
 - **Depurar Rust** en macOS requiere activar el modo desarrollador una vez: `sudo DevToolsSecurity -enable`.

@@ -32,7 +32,7 @@ for _, name in ipairs({ "pwa-node", "pwa-chrome" }) do
 end
 
 -- Elegir un fichero de una lista (dentro de la corrutina de dap)
-local function pick(prompt, files)
+local function pick(prompt, files, format_item)
   if #files == 0 then
     vim.notify("No hay nada que depurar: compila primero", vim.log.levels.WARN)
     return dap.ABORT
@@ -41,7 +41,7 @@ local function pick(prompt, files)
   vim.schedule(function()
     vim.ui.select(files, {
       prompt = prompt,
-      format_item = function(f)
+      format_item = format_item or function(f)
         return vim.fn.fnamemodify(f, ":.")
       end,
     }, function(choice)
@@ -51,24 +51,18 @@ local function pick(prompt, files)
   return coroutine.yield()
 end
 
+local dotnet = require("config.dotnet_debug")
 dap.configurations.cs = {
+  dotnet.lanzar_proyecto(dap, pick),
+  dotnet.lanzar_dll(dap, pick),
   {
     type = "coreclr",
-    name = "Lanzar dll",
-    request = "launch",
-    program = function()
-      -- Solo las dll de proyectos propios (tienen un .runtimeconfig.json al lado)
-      local configs = vim.fn.globpath(vim.fn.getcwd(), "**/bin/Debug/**/*.runtimeconfig.json", false, true)
-      return pick(
-        "DLL a depurar",
-        vim.tbl_map(function(f)
-          return (f:gsub("%.runtimeconfig%.json$", ".dll"))
-        end, configs)
-      )
+    name = "Adjuntar a proceso .NET",
+    request = "attach",
+    processId = function()
+      return require("dap.utils").pick_process({ filter = "dotnet" })
     end,
-    cwd = "${workspaceFolder}",
   },
-  { type = "coreclr", name = "Adjuntar a proceso", request = "attach", processId = require("dap.utils").pick_process },
 }
 
 dap.configurations.rust = {
